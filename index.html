@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kgothatso Magatsela | Developer & Pentester</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+:root{
+  --bg:#060c18;--bg2:#09111f;--surface:#0d1c30;--surface2:#112240;
+  --blue:#2E6DA4;--blue-l:#5b9fd4;--blue-dim:rgba(46,109,164,0.18);
+  --green:#27AE60;--green-l:#2ecc71;--orange:#e67e22;
+  --text:#ddeeff;--text-dim:#7a9bbf;--text-muted:#3d607f;
+  --border:rgba(46,109,164,0.22);--border2:rgba(46,109,164,0.11);
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+
+/* ═══════════════════════════════════════════════
+   LOADING SCREEN
+═══════════════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .6s ease, visibility .6s ease;
+}
+#loader.hide{opacity:0;visibility:hidden;}
+
+.loader-title{
+  font-family:var(--fh);font-weight:800;font-size:1.4rem;
+  color:#fff;letter-spacing:-0.5px;margin-bottom:6px;
+  animation:fadeIn .8s ease both;
+}
+.loader-title em{color:var(--blue-l);font-style:normal;}
+.loader-sub{
+  font-size:.75rem;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:48px;
+  animation:fadeIn .8s .1s ease both;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* Walking figure scene */
+.walker-scene{
+  position:relative;width:380px;height:140px;margin-bottom:40px;
+  overflow:hidden;
+}
+
+/* Ground line */
+.ground{
+  position:absolute;bottom:24px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--border),var(--blue-l),var(--border),transparent);
+}
+
+/* Progress fill on ground */
+.ground-fill{
+  position:absolute;bottom:24px;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--blue),var(--green-l));
+  transition:width .1s linear;
+  box-shadow:0 0 8px var(--blue-l);
+}
+
+/* The walking person (SVG sprite via CSS) */
+.walker{
+  position:absolute;bottom:26px;
+  animation:walk-across 3s ease-in-out infinite;
+  transform-origin:bottom center;
+}
+
+/* Person body built from CSS shapes */
+.person{
+  position:relative;width:42px;height:90px;
+}
+
+/* Head */
+.p-head{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(135deg,#f5cba7,#e8b89a);
+  box-shadow:0 0 0 2px rgba(255,255,255,0.1);
+}
+
+/* Laptop screen glow on head */
+.p-head::after{
+  content:'💻';
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  font-size:14px;
+  animation:laptopBounce .5s ease-in-out infinite alternate;
+}
+@keyframes laptopBounce{from{transform:translateX(-50%) rotate(-5deg);}to{transform:translateX(-50%) rotate(5deg);}}
+
+/* Torso */
+.p-body{
+  position:absolute;top:22px;left:50%;transform:translateX(-50%);
+  width:18px;height:26px;border-radius:4px;
+  background:linear-gradient(180deg,var(--blue) 0%,#1a4a7a 100%);
+}
+
+/* Arms */
+.p-arm-l,.p-arm-r{
+  position:absolute;top:24px;width:7px;height:20px;border-radius:4px;
+  background:#1a4a7a;
+}
+.p-arm-l{
+  left:5px;transform-origin:top center;
+  animation:armSwingL .45s ease-in-out infinite alternate;
+}
+.p-arm-r{
+  right:5px;transform-origin:top center;
+  animation:armSwingR .45s ease-in-out infinite alternate;
+}
+@keyframes armSwingL{from{transform:rotate(-35deg);}to{transform:rotate(25deg);}}
+@keyframes armSwingR{from{transform:rotate(25deg);}to{transform:rotate(-35deg);}}
+
+/* Legs */
+.p-leg-l,.p-leg-r{
+  position:absolute;bottom:0;width:8px;height:28px;border-radius:4px;
+  background:#0d2d4f;transform-origin:top center;
+}
+.p-leg-l{left:9px;animation:legSwingL .45s ease-in-out infinite alternate;}
+.p-leg-r{right:9px;animation:legSwingR .45s ease-in-out infinite alternate;}
+@keyframes legSwingL{from{transform:rotate(-30deg);}to{transform:rotate(20deg);}}
+@keyframes legSwingR{from{transform:rotate(20deg);}to{transform:rotate(-30deg);}}
+
+/* Feet */
+.p-foot-l,.p-foot-r{
+  position:absolute;bottom:-6px;width:11px;height:7px;border-radius:0 3px 3px 0;
+  background:#0a1f36;
+}
+.p-foot-l{left:7px;}
+.p-foot-r{right:6px;}
+
+/* Floating code particles along the walk path */
+.code-particle{
+  position:absolute;font-family:var(--fm);font-size:.6rem;
+  color:var(--blue-l);opacity:0;
+  animation:floatCode 2s ease-out infinite;
+}
+.cp1{bottom:40px;left:20px;animation-delay:0s;}
+.cp2{bottom:55px;left:80px;animation-delay:.4s;color:var(--green-l);}
+.cp3{bottom:45px;left:150px;animation-delay:.8s;}
+.cp4{bottom:60px;left:220px;animation-delay:1.2s;color:var(--green-l);}
+.cp5{bottom:42px;left:300px;animation-delay:1.6s;}
+@keyframes floatCode{
+  0%{opacity:0;transform:translateY(0);}
+  20%{opacity:.9;}
+  100%{opacity:0;transform:translateY(-30px);}
+}
+
+@keyframes walk-across{
+  0%{left:-20px;}
+  100%{left:calc(100% - 42px);}
+}
+
+/* Progress bar */
+.loader-bar-wrap{
+  width:300px;margin-bottom:16px;
+  animation:fadeIn .8s .3s ease both;
+}
+.loader-bar-bg{
+  height:3px;background:var(--surface2);border-radius:100px;overflow:hidden;
+}
+.loader-bar-fill{
+  height:100%;width:0%;border-radius:100px;
+  background:linear-gradient(90deg,var(--blue),var(--blue-l),var(--green-l));
+  transition:width .1s linear;
+  box-shadow:0 0 10px var(--blue-l);
+}
+.loader-pct{
+  font-family:var(--fm);font-size:.7rem;color:var(--text-muted);
+  text-align:right;margin-top:6px;
+}
+.loader-status{
+  font-size:.72rem;letter-spacing:1.5px;color:var(--text-muted);
+  text-transform:uppercase;text-align:center;
+  animation:fadeIn .8s .4s ease both;
+}
+
+/* ═══════════════════════════════════════════════
+   MAIN BODY
+═══════════════════════════════════════════════ */
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-weight:300;overflow-x:hidden;cursor:none;}
+#cur{position:fixed;width:9px;height:9px;background:var(--blue-l);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);mix-blend-mode:screen;}
+#cur-ring{position:fixed;width:34px;height:34px;border:1px solid rgba(91,159,212,0.4);border-radius:50%;pointer-events:none;z-index:9997;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s;}
+body.ch #cur-ring{width:50px;height:50px;border-color:var(--blue-l);}
+body::after{content:'';position:fixed;inset:0;opacity:.45;pointer-events:none;z-index:2000;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");}
+.orb{position:fixed;border-radius:50%;filter:blur(110px);pointer-events:none;z-index:0;}
+.o1{width:600px;height:600px;background:radial-gradient(circle,rgba(46,109,164,.13) 0%,transparent 70%);top:-180px;left:-180px;animation:of 15s ease-in-out infinite;}
+.o2{width:500px;height:500px;background:radial-gradient(circle,rgba(39,174,96,.08) 0%,transparent 70%);bottom:-100px;right:-100px;animation:of 20s ease-in-out infinite reverse;}
+.o3{width:350px;height:350px;background:radial-gradient(circle,rgba(91,159,212,.07) 0%,transparent 70%);top:50%;left:40%;animation:of 25s ease-in-out infinite;}
+@keyframes of{0%,100%{transform:translate(0,0);}33%{transform:translate(35px,-25px);}66%{transform:translate(-20px,18px);}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:20px 64px;background:rgba(6,12,24,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);transition:padding .3s;}
+.logo{font-family:var(--fh);font-weight:800;font-size:1.05rem;color:#fff;text-decoration:none;letter-spacing:-.5px;}
+.logo em{color:var(--blue-l);font-style:normal;}
+.nav-links{display:flex;gap:34px;list-style:none;align-items:center;}
+.nav-links a{font-size:.76rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color .2s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--blue-l);transition:width .25s;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{width:100%;}
+.nav-btn{padding:8px 20px;border:1px solid var(--blue);border-radius:6px;color:var(--blue-l)!important;transition:background .2s!important;}
+.nav-btn:hover{background:var(--blue)!important;color:#fff!important;}
+.nav-btn::after,.nav-gh::after,.btn-gh::after{display:none!important;}
+.nav-gh{color:var(--text-dim);display:flex;align-items:center;transition:color .2s;}
+.nav-gh:hover{color:var(--green-l);}
+.btn-gh{padding:13px 22px;border-radius:8px;border:1px solid rgba(39,174,96,.35);color:var(--green-l);font-family:var(--fb);font-weight:400;font-size:.88rem;cursor:none;text-decoration:none;background:rgba(39,174,96,.07);display:inline-flex;align-items:center;transition:background .2s,border-color .2s,transform .15s;}
+.btn-gh:hover{background:rgba(39,174,96,.16);border-color:var(--green-l);transform:translateY(-2px);}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;padding:130px 64px 80px;position:relative;z-index:1;}
+.hero-wrap{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 350px;gap:60px;align-items:center;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:100px;background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.3);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--green-l);margin-bottom:24px;animation:fu .7s ease both;}
+.tag-dot{width:7px;height:7px;border-radius:50%;background:var(--green-l);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(46,204,113,.5);}60%{opacity:.7;box-shadow:0 0 0 7px transparent;}}
+.hero-name{font-family:var(--fh);font-size:clamp(2.8rem,6vw,5.2rem);font-weight:800;line-height:.95;letter-spacing:-2px;color:#fff;margin-bottom:10px;animation:fu .7s .1s ease both;}
+.hero-name .hl{color:var(--blue-l);}
+.hero-role{font-family:var(--fh);font-size:clamp(.95rem,2vw,1.25rem);font-weight:600;color:var(--text-dim);margin-bottom:24px;animation:fu .7s .2s ease both;}
+.hero-role span{color:var(--blue-l);margin:0 10px;}
+.hero-desc{font-size:1rem;line-height:1.82;color:var(--text-dim);max-width:540px;margin-bottom:42px;animation:fu .7s .3s ease both;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;animation:fu .7s .4s ease both;}
+.btn-p{padding:13px 28px;border-radius:8px;background:var(--blue);color:#fff;font-family:var(--fb);font-weight:500;font-size:.88rem;border:none;cursor:none;text-decoration:none;transition:background .2s,transform .15s,box-shadow .2s;box-shadow:0 0 28px rgba(46,109,164,.4);}
+.btn-p:hover{background:var(--blue-l);transform:translateY(-2px);box-shadow:0 8px 36px rgba(46,109,164,.5);}
+.btn-g{padding:13px 28px;border-radius:8px;border:1px solid var(--border);color:var(--text-dim);font-family:var(--fb);font-weight:400;font-size:.88rem;cursor:none;text-decoration:none;background:transparent;transition:border-color .2s,color .2s,transform .15s;}
+.btn-g:hover{border-color:var(--blue);color:var(--text);transform:translateY(-2px);}
+@keyframes fu{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+.hero-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;position:relative;overflow:hidden;animation:fu .7s .5s ease both;}
+.hero-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--green),transparent);}
+.hc-avatar{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue-l));display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:1.5rem;color:#fff;margin-bottom:16px;box-shadow:0 0 28px rgba(46,109,164,.45);}
+.hc-name{font-family:var(--fh);font-weight:700;font-size:.96rem;color:#fff;margin-bottom:3px;}
+.hc-title{font-size:.76rem;color:var(--text-dim);margin-bottom:18px;}
+.hc-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px;}
+.stat{background:var(--surface2);border-radius:10px;padding:13px;text-align:center;border:1px solid var(--border2);}
+.stat-num{font-family:var(--fh);font-weight:800;font-size:1.5rem;color:var(--blue-l);line-height:1;}
+.stat-lbl{font-size:.67rem;color:var(--text-muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+.hc-contact{display:flex;flex-direction:column;gap:7px;}
+.cr{display:flex;align-items:center;gap:9px;font-size:.74rem;color:var(--text-dim);}
+.ci{width:25px;height:25px;border-radius:6px;background:var(--blue-dim);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;}
+
+/* SECTIONS */
+.sec{position:relative;z-index:1;}
+.sec-in{max-width:1200px;margin:0 auto;padding:100px 64px;}
+.sec-label{font-size:.69rem;letter-spacing:3px;text-transform:uppercase;color:var(--blue-l);margin-bottom:11px;display:flex;align-items:center;gap:10px;}
+.sec-label::after{content:'';width:36px;height:1px;background:var(--blue);}
+.sec-title{font-family:var(--fh);font-size:clamp(1.8rem,3.5vw,2.7rem);font-weight:800;letter-spacing:-1px;color:#fff;margin-bottom:11px;line-height:1.1;}
+.sec-sub{color:var(--text-dim);font-size:.96rem;line-height:1.75;max-width:520px;margin-bottom:50px;}
+
+/* ABOUT */
+#about{background:var(--bg2);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start;}
+.about-text p{color:var(--text-dim);font-size:.96rem;line-height:1.85;margin-bottom:16px;}
+.about-text p strong{color:var(--text);font-weight:500;}
+.lang-title{font-size:.69rem;letter-spacing:2px;text-transform:uppercase;color:var(--blue-l);margin-bottom:12px;margin-top:26px;}
+.lang-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;margin-bottom:7px;}
+.lang-name{font-size:.85rem;color:var(--text);}
+.lang-badge{font-size:.67rem;padding:3px 10px;border-radius:100px;background:var(--blue-dim);color:var(--blue-l);border:1px solid rgba(46,109,164,.3);}
+.about-right{display:flex;flex-direction:column;gap:13px;}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s;}
+.info-card:hover{border-color:var(--blue);transform:translateY(-3px);}
+.info-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--blue),transparent);}
+.ic-icon{font-size:1.5rem;margin-bottom:10px;}
+.ic-title{font-family:var(--fh);font-weight:700;font-size:.92rem;color:#fff;margin-bottom:5px;}
+.ic-text{font-size:.83rem;color:var(--text-dim);line-height:1.6;}
+.ic-hl{color:var(--blue-l);font-weight:500;}
+
+/* SKILLS */
+#skills{background:var(--bg);}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.skill-cat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;transition:border-color .25s,transform .25s;}
+.skill-cat:hover{border-color:var(--blue-l);transform:translateY(-4px);}
+.skill-cat-icon{font-size:1.65rem;margin-bottom:11px;}
+.skill-cat-title{font-family:var(--fh);font-weight:700;font-size:.9rem;color:#fff;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border2);}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{padding:5px 12px;border-radius:100px;background:var(--surface2);border:1px solid var(--border);font-size:.75rem;color:var(--text-dim);transition:background .2s,border-color .2s,color .2s;cursor:default;}
+.tag:hover{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-l);}
+.tag.g{background:rgba(39,174,96,.07);border-color:rgba(39,174,96,.22);color:rgba(46,204,113,.85);}
+
+/* ═══════════════════════════════════════════════
+   PROJECTS  –  with animated hover previews
+═══════════════════════════════════════════════ */
+#projects{background:var(--bg2);}
+.proj-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px;}
+.pf-btn{padding:7px 18px;border-radius:100px;font-size:.75rem;letter-spacing:.5px;border:1px solid var(--border);color:var(--text-dim);background:transparent;cursor:none;transition:all .2s;}
+.pf-btn:hover,.pf-btn.active{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-l);}
+.pf-btn.active{font-weight:500;}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+
+/* Card base */
+.proj-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:0;position:relative;overflow:hidden;
+  transition:border-color .3s,transform .3s,box-shadow .3s;
+  display:flex;flex-direction:column;
+  cursor:none;
+}
+.proj-card:hover{
+  border-color:var(--blue-l);transform:translateY(-6px);
+  box-shadow:0 24px 70px rgba(0,0,0,.5);
+}
+.proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;z-index:2;}
+.proj-card.security::before{background:linear-gradient(90deg,var(--green),#00d2ff,transparent);}
+.proj-card.systems::before{background:linear-gradient(90deg,var(--blue),#a78bfa,transparent);}
+.proj-card.devtools::before{background:linear-gradient(90deg,var(--orange),#f39c12,transparent);}
+.proj-card.featured{grid-column:span 2;}
+.proj-card.hidden{display:none;}
+
+/* ── Preview overlay (shown on hover) ── */
+.proj-preview{
+  position:absolute;inset:0;z-index:10;
+  background:rgba(6,12,24,.97);
+  border-radius:18px;
+  display:flex;flex-direction:column;
+  padding:16px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease;
+  overflow:hidden;
+}
+.proj-card:hover .proj-preview{
+  opacity:1;pointer-events:none;
+}
+
+/* Terminal window inside preview */
+.term-win{
+  flex:1;display:flex;flex-direction:column;
+  background:#0a0f1a;border-radius:10px;
+  border:1px solid rgba(46,109,164,.3);
+  overflow:hidden;font-family:var(--fm);font-size:.68rem;
+  line-height:1.65;
+}
+.term-bar{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;
+  background:rgba(255,255,255,.04);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  flex-shrink:0;
+}
+.term-dot{width:10px;height:10px;border-radius:50%;}
+.term-dot.r{background:#ff5f57;}.term-dot.y{background:#febc2e;}.term-dot.g{background:#28c840;}
+.term-title{font-size:.62rem;color:var(--text-muted);margin-left:6px;letter-spacing:.5px;}
+.term-body{
+  flex:1;padding:10px 12px;overflow:hidden;
+  color:var(--text-dim);position:relative;
+}
+/* Animated typing lines */
+.tl{display:block;opacity:0;white-space:pre;animation:lineIn .15s ease forwards;}
+.tl.prompt{color:var(--green-l);}
+.tl.cmd{color:#fff;}
+.tl.out{color:var(--text-dim);}
+.tl.ok{color:var(--green-l);}
+.tl.warn{color:#f39c12;}
+.tl.err{color:#ff5f57;}
+.tl.hi{color:var(--blue-l);}
+.tl.dim{color:var(--text-muted);}
+@keyframes lineIn{from{opacity:0;transform:translateX(-4px);}to{opacity:1;transform:translateX(0);}}
+
+/* Preview label */
+.preview-label{
+  font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text-muted);text-align:center;padding:6px 0 4px;
+  flex-shrink:0;
+}
+
+/* Card content (below preview) */
+.proj-content{padding:24px;display:flex;flex-direction:column;flex:1;}
+.proj-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:100px;font-size:.66rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;font-weight:500;}
+.proj-badge.security{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.25);color:var(--green-l);}
+.proj-badge.systems{background:rgba(46,109,164,.1);border:1px solid rgba(46,109,164,.3);color:var(--blue-l);}
+.proj-badge.devtools{background:rgba(230,126,34,.1);border:1px solid rgba(230,126,34,.25);color:#f39c12;}
+.proj-badge .bdot{width:5px;height:5px;border-radius:50%;}
+.proj-badge.security .bdot{background:var(--green-l);}
+.proj-badge.systems  .bdot{background:var(--blue-l);}
+.proj-badge.devtools .bdot{background:#f39c12;}
+.proj-title{font-family:var(--fh);font-weight:700;font-size:1.03rem;color:#fff;margin-bottom:7px;line-height:1.3;}
+.proj-desc{font-size:.83rem;color:var(--text-dim);line-height:1.65;margin-bottom:16px;flex:1;}
+.proj-tech{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.tech-tag{padding:3px 10px;border-radius:6px;font-family:var(--fm);font-size:.67rem;background:var(--surface2);border:1px solid var(--border2);color:var(--text-muted);}
+.proj-highlights{border-top:1px solid var(--border2);padding-top:12px;margin-bottom:14px;}
+.proj-highlight{display:flex;align-items:flex-start;gap:7px;font-size:.77rem;color:var(--text-dim);margin-bottom:5px;line-height:1.4;}
+.ph-dot{width:4px;height:4px;border-radius:50%;background:var(--blue-l);flex-shrink:0;margin-top:6px;}
+.proj-actions{display:flex;gap:8px;margin-top:auto;}
+.pa-btn{flex:1;padding:9px 14px;border-radius:8px;font-size:.77rem;font-family:var(--fb);font-weight:500;text-align:center;text-decoration:none;cursor:none;transition:all .2s;border:1px solid var(--border);}
+.pa-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+.pa-btn.primary:hover{background:var(--blue-l);}
+.pa-btn.ghost{color:var(--text-dim);}
+.pa-btn.ghost:hover{border-color:var(--blue);color:var(--blue-l);}
+
+/* hover hint badge */
+.hover-hint{
+  position:absolute;bottom:10px;right:12px;z-index:3;
+  font-size:.6rem;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text-muted);display:flex;align-items:center;gap:4px;
+  transition:opacity .2s;
+}
+.proj-card:hover .hover-hint{opacity:0;}
+
+/* CODE BLOCK */
+.code-block{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px;margin-bottom:14px;font-family:var(--fm);font-size:.7rem;line-height:1.7;color:var(--text-dim);overflow:hidden;}
+.code-block .kw{color:#79b8ff;}.code-block .fn{color:#b3d9ff;}.code-block .str{color:var(--green-l);}.code-block .cm{color:var(--text-muted);}
+
+/* EDUCATION */
+#education{background:var(--bg);}
+.edu-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:38px;display:flex;gap:28px;align-items:flex-start;position:relative;overflow:hidden;max-width:760px;transition:border-color .25s;}
+.edu-card:hover{border-color:var(--blue-l);}
+.edu-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--blue),var(--green));}
+.edu-icon{width:56px;height:56px;border-radius:14px;background:var(--blue-dim);border:1px solid rgba(46,109,164,.3);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+.edu-degree{font-family:var(--fh);font-weight:700;font-size:1.18rem;color:#fff;margin-bottom:4px;}
+.edu-school{font-size:.92rem;color:var(--blue-l);font-weight:500;margin-bottom:5px;}
+.edu-status{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;letter-spacing:1px;color:var(--text-muted);text-transform:uppercase;margin-bottom:13px;}
+.edu-dot{width:5px;height:5px;border-radius:50%;background:var(--green);}
+.edu-desc{font-size:.86rem;color:var(--text-dim);line-height:1.72;}
+
+/* COMPETENCIES */
+#competencies{background:var(--bg2);}
+.comp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.comp-item{display:flex;align-items:flex-start;gap:12px;padding:15px 19px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;transition:border-color .2s,background .2s;}
+.comp-item:hover{border-color:var(--blue);background:var(--surface2);}
+.comp-chk{width:20px;height:20px;border-radius:6px;background:var(--blue-dim);border:1px solid rgba(46,109,164,.38);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:.58rem;color:var(--blue-l);}
+.comp-text{font-size:.86rem;color:var(--text-dim);line-height:1.5;}
+
+/* CONTACT */
+#contact{background:var(--bg);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start;}
+.contact-info{display:flex;flex-direction:column;gap:13px;}
+.ci-item{display:flex;align-items:center;gap:15px;padding:17px 21px;background:var(--surface);border:1px solid var(--border);border-radius:14px;transition:border-color .2s,transform .2s;}
+.ci-item:hover{border-color:var(--blue-l);transform:translateX(5px);}
+.ci-box{width:40px;height:40px;border-radius:10px;background:var(--blue-dim);border:1px solid rgba(46,109,164,.3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.ci-lbl{font-size:.69rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:2px;}
+.ci-val{font-size:.9rem;color:var(--text);}
+.contact-msg{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;position:relative;overflow:hidden;}
+.contact-msg::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue),transparent);}
+.contact-msg h3{font-family:var(--fh);font-weight:700;font-size:1.03rem;color:#fff;margin-bottom:7px;}
+.contact-msg p{font-size:.85rem;color:var(--text-dim);line-height:1.72;margin-bottom:20px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px;}
+.chip{padding:6px 13px;border-radius:100px;font-size:.75rem;background:var(--blue-dim);border:1px solid rgba(46,109,164,.28);color:var(--blue-l);}
+.chip.g{background:rgba(39,174,96,.08);border-color:rgba(39,174,96,.24);color:var(--green-l);}
+
+/* FOOTER */
+footer{position:relative;z-index:1;background:var(--bg);border-top:1px solid var(--border2);padding:32px 64px;display:flex;align-items:center;justify-content:space-between;}
+.footer-logo{font-family:var(--fh);font-weight:800;font-size:.93rem;color:#fff;}
+.footer-logo em{color:var(--blue-l);font-style:normal;}
+.footer-copy,.footer-ref{font-size:.74rem;color:var(--text-muted);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}.d5{transition-delay:.5s;}
+
+@media(max-width:960px){
+  nav{padding:15px 22px;}.nav-links{display:none;}
+  #hero,.sec-in{padding-left:22px;padding-right:22px;}#hero{padding-top:100px;padding-bottom:50px;}
+  .hero-wrap{grid-template-columns:1fr;}.hero-card{display:none;}
+  .about-grid,.contact-grid{grid-template-columns:1fr;}
+  .skills-grid,.projects-grid{grid-template-columns:1fr 1fr;}
+  .comp-grid{grid-template-columns:1fr;}.proj-card.featured{grid-column:span 1;}
+  footer{flex-direction:column;gap:10px;text-align:center;padding:22px;}
+}
+@media(max-width:600px){.skills-grid,.projects-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOADING SCREEN ═══ -->
+<div id="loader">
+  <div class="loader-title">KM<em>.</em></div>
+  <div class="loader-sub">Loading Portfolio</div>
+
+  <div class="walker-scene">
+    <!-- Floating code particles -->
+    <span class="code-particle cp1">def()</span>
+    <span class="code-particle cp2">0xff</span>
+    <span class="code-particle cp3">SSL✓</span>
+    <span class="code-particle cp4">{}</span>
+    <span class="code-particle cp5">nmap</span>
+
+    <!-- Walking person -->
+    <div class="walker">
+      <div class="person">
+        <div class="p-head"></div>
+        <div class="p-body"></div>
+        <div class="p-arm-l"></div>
+        <div class="p-arm-r"></div>
+        <div class="p-leg-l"></div>
+        <div class="p-leg-r"></div>
+        <div class="p-foot-l"></div>
+        <div class="p-foot-r"></div>
+      </div>
+    </div>
+
+    <div class="ground"></div>
+    <div class="ground-fill" id="groundFill"></div>
+  </div>
+
+  <div class="loader-bar-wrap">
+    <div class="loader-bar-bg">
+      <div class="loader-bar-fill" id="loaderBar"></div>
+    </div>
+    <div class="loader-pct" id="loaderPct">0%</div>
+  </div>
+  <div class="loader-status" id="loaderStatus">Initialising...</div>
+</div>
+
+<!-- ═══ CURSOR ═══ -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- ═══ ORBS ═══ -->
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a href="#hero" class="logo">KM<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#competencies">Expertise</a></li>
+    <li><a href="#contact" class="nav-btn">Contact</a></li>
+    <li><a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="nav-gh" title="GitHub">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-wrap">
+    <div>
+      <div class="hero-tag"><span class="tag-dot"></span>Open to Opportunities</div>
+      <h1 class="hero-name">Kgothatso<br/><span class="hl">Magatsela</span></h1>
+      <p class="hero-role">Fullstack Developer <span>·</span> Penetration Tester</p>
+      <p class="hero-desc">Building secure, efficient software solutions from the ground up — and breaking them to make them stronger. Final-year IT student at Rosebank College with a passion for both development and cybersecurity.</p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn-p">View Projects</a>
+        <a href="#contact" class="btn-g">Get in Touch →</a>
+        <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="btn-gh">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="margin-right:7px;"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.63-5.37-12-12-12z"/></svg>GitHub
+        </a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-avatar">KM</div>
+      <div class="hc-name">Kgothatso Magatsela</div>
+      <div class="hc-title">Fullstack Developer &amp; Pentester</div>
+      <div class="hc-stats">
+        <div class="stat"><div class="stat-num">6</div><div class="stat-lbl">Projects</div></div>
+        <div class="stat"><div class="stat-num">5+</div><div class="stat-lbl">Languages</div></div>
+        <div class="stat"><div class="stat-num">2</div><div class="stat-lbl">Specialities</div></div>
+        <div class="stat"><div class="stat-num">10+</div><div class="stat-lbl">Skills</div></div>
+      </div>
+      <div class="hc-contact">
+        <div class="cr"><div class="ci">📞</div><span>067 255 2668</span></div>
+        <div class="cr"><div class="ci">✉️</div><span>kgothatsomagatsela63@gmail.com</span></div>
+        <div class="cr"><div class="ci">📍</div><span>South Africa</span></div>
+        <div class="cr"><div class="ci" style="background:rgba(39,174,96,.15);"><svg width="12" height="12" viewBox="0 0 24 24" fill="#2ecc71"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.63-5.37-12-12-12z"/></svg></div><a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" style="color:var(--green-l);text-decoration:none;">DraxlerSosa</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about" class="sec">
+  <div class="sec-in">
+    <div class="sec-label reveal">Who I Am</div>
+    <h2 class="sec-title reveal">About Me</h2>
+    <p class="sec-sub reveal">A bit about my background, what drives me, and the languages I speak.</p>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm <strong>Kgothatso Magatsela</strong>, a final-year Diploma IT Software Development student at <strong>Rosebank College</strong>, South Africa. I specialise in two interconnected fields — fullstack software development and penetration testing.</p>
+        <p>My approach to software is shaped by security from the start. I don't just build applications; I think about how they can be hardened, tested, and made resilient. This dual perspective gives me an edge in understanding how real-world systems work — and fail.</p>
+        <p>I'm a <strong>problem solver at heart</strong> — whether debugging a complex network issue, writing clean backend logic in C#, or identifying a vulnerability before an attacker does.</p>
+        <div class="lang-title">Languages Spoken</div>
+        <div class="lang-item"><span class="lang-name">Sepedi (Sesotho sa Leboa)</span><span class="lang-badge">Native</span></div>
+        <div class="lang-item"><span class="lang-name">English</span><span class="lang-badge">Professional</span></div>
+      </div>
+      <div class="about-right reveal d2">
+        <div class="info-card"><div class="ic-icon">🎓</div><div class="ic-title">Education</div><div class="ic-text">Diploma in IT Software Development<br/><span class="ic-hl">Rosebank College</span> — Final Year</div></div>
+        <div class="info-card"><div class="ic-icon">💻</div><div class="ic-title">Development</div><div class="ic-text">Fullstack engineering — building complete applications from database to UI using C++, C#, C, Python and modern tools.</div></div>
+        <div class="info-card"><div class="ic-icon">🔐</div><div class="ic-title">Cybersecurity</div><div class="ic-text">Penetration testing, vulnerability analysis, SSL inspection, WiFi security auditing and zero trust architecture.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SKILLS ═══ -->
+<section id="skills" class="sec">
+  <div class="sec-in">
+    <div class="sec-label reveal">What I Know</div>
+    <h2 class="sec-title reveal">Technical Skills</h2>
+    <p class="sec-sub reveal">A breakdown of my technical toolkit across programming, security, and systems.</p>
+    <div class="skills-grid">
+      <div class="skill-cat reveal"><div class="skill-cat-icon">⌨️</div><div class="skill-cat-title">Programming Languages</div><div class="skill-tags"><span class="tag">C</span><span class="tag">C++</span><span class="tag">C#</span><span class="tag">Python</span><span class="tag">SQL</span></div></div>
+      <div class="skill-cat reveal d1"><div class="skill-cat-icon">🛡️</div><div class="skill-cat-title">Cybersecurity</div><div class="skill-tags"><span class="tag g">Network Security</span><span class="tag g">Penetration Testing</span><span class="tag g">Vulnerability Analysis</span><span class="tag g">SSL/TLS Auditing</span><span class="tag g">Zero Trust</span></div></div>
+      <div class="skill-cat reveal d2"><div class="skill-cat-icon">📡</div><div class="skill-cat-title">Networking</div><div class="skill-tags"><span class="tag">WiFi Analysis</span><span class="tag">TCP/IP</span><span class="tag">Network Troubleshooting</span><span class="tag">ICMP</span></div></div>
+      <div class="skill-cat reveal d3"><div class="skill-cat-icon">🗄️</div><div class="skill-cat-title">Database</div><div class="skill-tags"><span class="tag">MySQL</span><span class="tag">Database Design</span><span class="tag">Query Optimisation</span></div></div>
+      <div class="skill-cat reveal d4"><div class="skill-cat-icon">🐧</div><div class="skill-cat-title">Systems &amp; OS</div><div class="skill-tags"><span class="tag">Linux OS</span><span class="tag">CLI Administration</span><span class="tag">/proc filesystem</span><span class="tag">Raw Sockets</span></div></div>
+      <div class="skill-cat reveal d5"><div class="skill-cat-icon">🌐</div><div class="skill-cat-title">Fullstack Dev</div><div class="skill-tags"><span class="tag">Frontend</span><span class="tag">Backend</span><span class="tag">API Design</span><span class="tag">Secure Coding</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROJECTS ═══ -->
+<section id="projects" class="sec">
+  <div class="sec-in">
+    <div class="sec-label reveal">What I've Built</div>
+    <h2 class="sec-title reveal">Projects</h2>
+    <p class="sec-sub reveal">Hover any card to see a live terminal demo of the project output.</p>
+    <div class="proj-filter reveal">
+      <button class="pf-btn active" onclick="filterProjects('all',this)">All (6)</button>
+      <button class="pf-btn" onclick="filterProjects('security',this)">🛡 Security</button>
+      <button class="pf-btn" onclick="filterProjects('systems',this)">⚙️ Systems</button>
+      <button class="pf-btn" onclick="filterProjects('devtools',this)">🛠 Dev Tools</button>
+    </div>
+    <div class="projects-grid">
+
+      <!-- 1 SSL Inspector FEATURED -->
+      <div class="proj-card security featured reveal" data-cat="security">
+        <div class="proj-preview" id="prev-ssl">
+          <div class="preview-label">▶ Live Demo — SSL Inspector</div>
+          <div class="term-win">
+            <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">ssl_inspector.py</span></div>
+            <div class="term-body" id="tb-ssl"></div>
+          </div>
+        </div>
+        <div class="hover-hint">👁 Hover to preview</div>
+        <div class="proj-content">
+          <span class="proj-badge security"><span class="bdot"></span>Security Tool · Python</span>
+          <h3 class="proj-title">SSL/TLS Certificate Inspector</h3>
+          <p class="proj-desc">Connects to any domain, pulls full certificate chain details, checks expiry, issuer, cipher suite, protocol version, and flags anything suspicious or misconfigured.</p>
+          <div class="proj-highlights">
+            <div class="proj-highlight"><span class="ph-dot"></span>Expiry detection with 14/30-day early warnings</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Cipher suite weakness checks (RC4, DES, NULL, EXPORT…)</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Protocol downgrade detection (SSLv3, TLS 1.0/1.1)</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Batch scanning, JSON output, domain mismatch detection</div>
+          </div>
+          <div class="proj-tech"><span class="tech-tag">Python 3</span><span class="tech-tag">ssl</span><span class="tech-tag">cryptography</span><span class="tech-tag">socket</span><span class="tech-tag">rich</span></div>
+          <div class="proj-actions">
+            <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="pa-btn primary">View on GitHub</a>
+            <a href="#" class="pa-btn ghost">README</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 WiFi Mapper -->
+      <div class="proj-card security reveal d1" data-cat="security">
+        <div class="proj-preview" id="prev-wifi">
+          <div class="preview-label">▶ Live Demo — WiFi Mapper</div>
+          <div class="term-win">
+            <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">wifi_mapper.py</span></div>
+            <div class="term-body" id="tb-wifi"></div>
+          </div>
+        </div>
+        <div class="hover-hint">👁 Hover to preview</div>
+        <div class="proj-content">
+          <span class="proj-badge security"><span class="bdot"></span>Security Tool · Python</span>
+          <h3 class="proj-title">WiFi Signal Mapper</h3>
+          <p class="proj-desc">Scans nearby wireless networks and produces a colour-coded security audit report. Detects open networks, WEP, WPS vulnerabilities, and TKIP weaknesses.</p>
+          <div class="proj-highlights">
+            <div class="proj-highlight"><span class="ph-dot"></span>CRITICAL / HIGH / MEDIUM / LOW / SAFE risk classification</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>OUI vendor lookup from BSSID MAC address</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>JSON + CSV export with timestamp for reporting</div>
+          </div>
+          <div class="proj-tech"><span class="tech-tag">Python 3</span><span class="tech-tag">iw</span><span class="tech-tag">wireless-tools</span><span class="tech-tag">rich</span></div>
+          <div class="proj-actions">
+            <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="pa-btn primary">View on GitHub</a>
+            <a href="#" class="pa-btn ghost">README</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 ZTNA FEATURED -->
+      <div class="proj-card security featured reveal d2" data-cat="security">
+        <div class="proj-preview" id="prev-ztna">
+          <div class="preview-label">▶ Live Demo — Zero Trust Lab</div>
+          <div class="term-win">
+            <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">ztna_control.py --demo</span></div>
+            <div class="term-body" id="tb-ztna"></div>
+          </div>
+        </div>
+        <div class="hover-hint">👁 Hover to preview</div>
+        <div class="proj-content">
+          <span class="proj-badge security"><span class="bdot"></span>Security Architecture · Python</span>
+          <h3 class="proj-title">Zero Trust Network Access Lab</h3>
+          <p class="proj-desc">A fully working Zero Trust architecture. Every device must authenticate and pass posture checks before accessing any resource — no implicit trust based on network location.</p>
+          <div class="proj-highlights">
+            <div class="proj-highlight"><span class="ph-dot"></span>Policy Engine: role, group, MFA, posture, time-window checks</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Device Posture Scoring: encryption, AV, firewall, patch age</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>JWT-style signed tokens with 1-hour TTL auto-expiry</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Full JSONL audit trail with risk scores for every event</div>
+          </div>
+          <div class="proj-tech"><span class="tech-tag">Python 3</span><span class="tech-tag">HMAC/SHA256</span><span class="tech-tag">TOTP</span><span class="tech-tag">Zero Trust</span></div>
+          <div class="proj-actions">
+            <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="pa-btn primary">View on GitHub</a>
+            <a href="#" class="pa-btn ghost">Architecture</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 TaskFlow C++ -->
+      <div class="proj-card devtools reveal d3" data-cat="devtools">
+        <div class="proj-preview" id="prev-task">
+          <div class="preview-label">▶ Live Demo — TaskFlow C++</div>
+          <div class="term-win">
+            <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">./taskflow list</span></div>
+            <div class="term-body" id="tb-task"></div>
+          </div>
+        </div>
+        <div class="hover-hint">👁 Hover to preview</div>
+        <div class="proj-content">
+          <span class="proj-badge devtools"><span class="bdot"></span>Dev Tool · C++17</span>
+          <h3 class="proj-title">TaskFlow CLI</h3>
+          <p class="proj-desc">A feature-complete terminal task manager in modern C++17. Priorities, due dates with overdue detection, categories, tags, search and persistent flat-file storage.</p>
+          <div class="proj-highlights">
+            <div class="proj-highlight"><span class="ph-dot"></span>CRITICAL / HIGH / MEDIUM / LOW priority colour coding</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Due date tracking with overdue detection and countdown</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Custom serialisation with fast file I/O</div>
+          </div>
+          <div class="proj-tech"><span class="tech-tag">C++17</span><span class="tech-tag">STL</span><span class="tech-tag">filesystem</span><span class="tech-tag">ANSI</span></div>
+          <div class="proj-actions">
+            <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="pa-btn primary">View on GitHub</a>
+            <a href="#" class="pa-btn ghost">README</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 NetWatch C -->
+      <div class="proj-card systems reveal d4" data-cat="systems">
+        <div class="proj-preview" id="prev-net">
+          <div class="preview-label">▶ Live Demo — NetWatch C</div>
+          <div class="term-win">
+            <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">sudo ./netwatch</span></div>
+            <div class="term-body" id="tb-net"></div>
+          </div>
+        </div>
+        <div class="hover-hint">👁 Hover to preview</div>
+        <div class="proj-content">
+          <span class="proj-badge systems"><span class="bdot"></span>Systems Tool · C11</span>
+          <h3 class="proj-title">NetWatch</h3>
+          <p class="proj-desc">Real-time network monitor in pure C. Reads /proc/net/dev for live bandwidth, computes delta TX/RX rates, lists active TCP connections, ICMP ping via raw sockets.</p>
+          <div class="proj-highlights">
+            <div class="proj-highlight"><span class="ph-dot"></span>Live bandwidth bars refreshed every second</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Zero dependencies — only Linux kernel interfaces</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>ICMP raw socket ping + TCP connection listing</div>
+          </div>
+          <div class="proj-tech"><span class="tech-tag">C11</span><span class="tech-tag">raw sockets</span><span class="tech-tag">/proc</span><span class="tech-tag">ICMP</span></div>
+          <div class="proj-actions">
+            <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="pa-btn primary">View on GitHub</a>
+            <a href="#" class="pa-btn ghost">README</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 StockSense C# -->
+      <div class="proj-card devtools reveal d5" data-cat="devtools">
+        <div class="proj-preview" id="prev-stock">
+          <div class="preview-label">▶ Live Demo — StockSense C#</div>
+          <div class="term-win">
+            <div class="term-bar"><span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span><span class="term-title">dotnet run — StockSense</span></div>
+            <div class="term-body" id="tb-stock"></div>
+          </div>
+        </div>
+        <div class="hover-hint">👁 Hover to preview</div>
+        <div class="proj-content">
+          <span class="proj-badge devtools"><span class="bdot"></span>Business App · C# / .NET 8</span>
+          <h3 class="proj-title">StockSense</h3>
+          <p class="proj-desc">Full inventory management system with product CRUD, stock-in/out transactions, low-stock alerts, purchase orders, and a rich terminal UI with JSON persistence.</p>
+          <div class="proj-highlights">
+            <div class="proj-highlight"><span class="ph-dot"></span>Full audit trail for every stock movement</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>Reorder point alerts with automatic suggestions</div>
+            <div class="proj-highlight"><span class="ph-dot"></span>LINQ-powered search, filter and sort</div>
+          </div>
+          <div class="proj-tech"><span class="tech-tag">C# .NET 8</span><span class="tech-tag">LINQ</span><span class="tech-tag">System.Text.Json</span></div>
+          <div class="proj-actions">
+            <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" class="pa-btn primary">View on GitHub</a>
+            <a href="#" class="pa-btn ghost">README</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EDUCATION ═══ -->
+<section id="education" class="sec">
+  <div class="sec-in">
+    <div class="sec-label reveal">Academic Background</div>
+    <h2 class="sec-title reveal">Education</h2>
+    <p class="sec-sub reveal">My formal academic training and qualifications.</p>
+    <div class="edu-card reveal">
+      <div class="edu-icon">🎓</div>
+      <div>
+        <div class="edu-degree">Diploma in IT Software Development</div>
+        <div class="edu-school">Rosebank College</div>
+        <div class="edu-status"><span class="edu-dot"></span>Final Year · In Progress</div>
+        <div class="edu-desc">Currently completing the final year of my Diploma, with a strong focus on software development principles, systems design, object-oriented programming, database management, and the practical application of IT solutions. My studies have deepened my understanding of network architecture and cybersecurity concepts.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMPETENCIES ═══ -->
+<section id="competencies" class="sec">
+  <div class="sec-in">
+    <div class="sec-label reveal">What I Bring</div>
+    <h2 class="sec-title reveal">Core Competencies</h2>
+    <p class="sec-sub reveal">The full range of capabilities I bring to any project or team.</p>
+    <div class="comp-grid">
+      <div class="comp-item reveal"><div class="comp-chk">✓</div><div class="comp-text">Network security implementation and monitoring</div></div>
+      <div class="comp-item reveal d1"><div class="comp-chk">✓</div><div class="comp-text">Identification and remediation of system vulnerabilities</div></div>
+      <div class="comp-item reveal d2"><div class="comp-chk">✓</div><div class="comp-text">Network troubleshooting and performance optimisation</div></div>
+      <div class="comp-item reveal d3"><div class="comp-chk">✓</div><div class="comp-text">Fullstack web and application development</div></div>
+      <div class="comp-item reveal"><div class="comp-chk">✓</div><div class="comp-text">Penetration testing and ethical hacking methodologies</div></div>
+      <div class="comp-item reveal d1"><div class="comp-chk">✓</div><div class="comp-text">Database design, querying and management using MySQL</div></div>
+      <div class="comp-item reveal d2"><div class="comp-chk">✓</div><div class="comp-text">Linux system administration and command-line operations</div></div>
+      <div class="comp-item reveal d3"><div class="comp-chk">✓</div><div class="comp-text">Systems programming in C, C++ and application dev in C#</div></div>
+      <div class="comp-item reveal"><div class="comp-chk">✓</div><div class="comp-text">Strong analytical thinking and problem-solving approach</div></div>
+      <div class="comp-item reveal d1"><div class="comp-chk">✓</div><div class="comp-text">Effective written and verbal communication across all audiences</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" class="sec">
+  <div class="sec-in">
+    <div class="sec-label reveal">Get In Touch</div>
+    <h2 class="sec-title reveal">Contact Me</h2>
+    <p class="sec-sub reveal">Interested in working together or have an opportunity to discuss? Reach out — I'd love to connect.</p>
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <div class="ci-item"><div class="ci-box">📞</div><div><div class="ci-lbl">Phone</div><div class="ci-val">067 255 2668</div></div></div>
+        <div class="ci-item"><div class="ci-box">✉️</div><div><div class="ci-lbl">Email</div><div class="ci-val">kgothatsomagatsela63@gmail.com</div></div></div>
+        <div class="ci-item"><div class="ci-box">📍</div><div><div class="ci-lbl">Location</div><div class="ci-val">South Africa</div></div></div>
+        <div class="ci-item" style="border-color:rgba(39,174,96,.25);cursor:pointer;" onclick="window.open('https://github.com/DraxlerSosa','_blank')">
+          <div class="ci-box" style="background:rgba(39,174,96,.12);border-color:rgba(39,174,96,.3);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#2ecc71"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          </div>
+          <div><div class="ci-lbl">GitHub</div><div class="ci-val"><a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener" style="color:var(--green-l);text-decoration:none;">github.com/DraxlerSosa</a></div></div>
+        </div>
+      </div>
+      <div class="contact-msg reveal d2">
+        <h3>What I'm Looking For</h3>
+        <p>I'm open to junior developer roles, internships, and cybersecurity positions where I can grow my skills and contribute meaningfully. I'm also available for freelance and contract work.</p>
+        <div class="chips">
+          <span class="chip">Junior Developer</span><span class="chip">IT Internship</span>
+          <span class="chip g">Penetration Testing</span><span class="chip g">Security Analyst</span>
+          <span class="chip">Freelance Projects</span>
+        </div>
+        <a href="mailto:kgothatsomagatsela63@gmail.com" class="btn-p" style="display:inline-block;">Send an Email →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-logo">KM<em>.</em></div>
+  <div class="footer-copy">© 2026 Kgothatso Magatsela. All rights reserved.</div>
+  <div class="footer-ref">
+    <a href="https://github.com/DraxlerSosa" target="_blank" rel="noopener"
+       style="color:var(--text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:color .2s;"
+       onmouseover="this.style.color='#2ecc71'" onmouseout="this.style.color='var(--text-muted)'">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 21.796 24 17.298 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      DraxlerSosa
+    </a>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════
+   LOADING SCREEN
+═══════════════════════════════════ */
+const loaderStatuses = [
+  'Initialising...','Loading assets...','Compiling projects...',
+  'Scanning SSL certs...','Mapping WiFi networks...',
+  'Authenticating Zero Trust...','Running NetWatch...','Almost ready...'
+];
+let pct = 0;
+const bar    = document.getElementById('loaderBar');
+const gFill  = document.getElementById('groundFill');
+const pctEl  = document.getElementById('loaderPct');
+const statEl = document.getElementById('loaderStatus');
+const loader = document.getElementById('loader');
+let si = 0;
+
+const loaderTick = setInterval(()=>{
+  pct += Math.random() * 4 + 1.5;
+  if(pct > 100) pct = 100;
+  bar.style.width = pct + '%';
+  gFill.style.width = pct + '%';
+  pctEl.textContent = Math.floor(pct) + '%';
+  if(Math.random() < .12 && si < loaderStatuses.length - 1){
+    si++;
+    statEl.textContent = loaderStatuses[si];
+  }
+  if(pct >= 100){
+    clearInterval(loaderTick);
+    statEl.textContent = 'Ready.';
+    setTimeout(()=>{ loader.classList.add('hide'); }, 500);
+  }
+}, 60);
+
+/* ═══════════════════════════════════
+   CURSOR
+═══════════════════════════════════ */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function tick(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(tick);})();
+document.querySelectorAll('a,button,.skill-cat,.info-card,.comp-item,.ci-item,.edu-card,.tag,.proj-card,.pf-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════ */
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible');});},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+window.addEventListener('scroll',()=>{document.querySelector('nav').style.padding=scrollY>50?'13px 64px':'20px 64px';});
+
+/* ═══════════════════════════════════
+   PROJECT FILTER
+═══════════════════════════════════ */
+function filterProjects(cat,btn){
+  document.querySelectorAll('.pf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.proj-card').forEach(c=>{
+    c.classList.toggle('hidden', cat!=='all' && c.dataset.cat!==cat);
+  });
+}
+
+/* ═══════════════════════════════════
+   ANIMATED TERMINAL PREVIEWS
+   Each project has its own script
+═══════════════════════════════════ */
+
+// Helper: type lines one by one into a terminal body el
+function animateTerminal(tbId, lines, loopDelay=2400){
+  const tb = document.getElementById(tbId);
+  if(!tb) return;
+  let timer = null;
+
+  function run(){
+    tb.innerHTML='';
+    let i=0;
+    function next(){
+      if(i>=lines.length){
+        timer = setTimeout(run, loopDelay);
+        return;
+      }
+      const [cls,text] = lines[i++];
+      const span = document.createElement('span');
+      span.className = 'tl ' + cls;
+      span.textContent = text;
+      span.style.animationDelay = '0s';
+      tb.appendChild(span);
+      tb.scrollTop = tb.scrollHeight;
+      timer = setTimeout(next, cls==='prompt'||cls==='cmd' ? 180 : 120);
+    }
+    next();
+  }
+
+  return { start(){ run(); }, stop(){ clearTimeout(timer); } };
+}
+
+// Terminal scripts for each project
+const SCRIPTS = {
+  ssl:[
+    ['prompt','$ python3 ssl_inspector.py github.com'],
+    ['dim','──────────────────────────────────────────'],
+    ['hi','  SSL Inspector  |  github.com:443  [ PASS ]'],
+    ['dim','──────────────────────────────────────────'],
+    ['out','  Protocol     : TLSv1.3'],
+    ['out','  Cipher Suite : TLS_AES_128_GCM_SHA256'],
+    ['out','  Cipher Bits  : 128'],
+    ['dim','  ─────────────────────────────────────'],
+    ['out','  Common Name  : github.com'],
+    ['out','  Issuer Org   : DigiCert Inc'],
+    ['out','  Self-Signed  : No'],
+    ['out','  Key          : RSA  2048-bit'],
+    ['dim','  ─────────────────────────────────────'],
+    ['out','  Valid From   : 2025-02-12 00:00 UTC'],
+    ['hi', '  Valid Until  : 2026-02-13 00:00 UTC'],
+    ['ok', '  Days Left    : 320  [ Valid ]'],
+    ['dim','  ─────────────────────────────────────'],
+    ['out','  SANs         : github.com'],
+    ['out','               : www.github.com (+4)'],
+    ['out','  CT Logs      : Yes   |  OCSP: Yes'],
+    ['dim','  ─────────────────────────────────────'],
+    ['ok', '  ✔ No security issues found'],
+  ],
+  wifi:[
+    ['prompt','$ sudo python3 wifi_mapper.py -i wlan0'],
+    ['dim','Scanning wireless networks...'],
+    ['dim','──────────────────────────────────────────────────'],
+    ['hi', '  WiFi Signal Mapper  |  5 networks detected'],
+    ['dim','──────────────────────────────────────────────────'],
+    ['out','  SSID              BSSID           Signal   Risk'],
+    ['ok', '  HomeNetwork_5G   aa:bb:cc:dd:01  -42 dBm  SAFE'],
+    ['err','  CoffeeShop_Free  aa:bb:cc:dd:02  -68 dBm  CRITICAL'],
+    ['warn','  OldRouter        aa:bb:cc:dd:03  -75 dBm  HIGH'],
+    ['warn','  NeighborNet      aa:bb:cc:dd:04  -81 dBm  MEDIUM'],
+    ['out', '  <hidden>         aa:bb:cc:dd:05  -55 dBm  LOW'],
+    ['dim','──────────────────────────────────────────────────'],
+    ['err','  ⚠ CoffeeShop_Free  Open network – no encryption'],
+    ['warn','  ⚠ OldRouter        WEP is broken – trivially crackable'],
+    ['warn','  ⚠ OldRouter        WPS enabled – PIN brute-force risk'],
+    ['out', '  ℹ <hidden>         Hidden SSID – security through obscurity'],
+    ['dim','──────────────────────────────────────────────────'],
+    ['ok', '  ✔ JSON: wifi_scan_20260328.json'],
+    ['ok', '  ✔ CSV:  wifi_scan_20260328.csv'],
+  ],
+  ztna:[
+    ['prompt','$ python3 ztna_control.py --demo'],
+    ['dim','============================================================'],
+    ['hi', '  Zero Trust Network Access Lab – Demo'],
+    ['dim','============================================================'],
+    ['out',''],
+    ['out','  Test: Developer accesses code-repo'],
+    ['dim','  ├─ Step 1: Authenticate identity... ✔'],
+    ['dim','  ├─ Step 2: MFA verification...      ✔'],
+    ['dim','  ├─ Step 3: Device posture score...  82/100 ✔'],
+    ['dim','  └─ Step 4: Policy evaluation...     PASS'],
+    ['ok', '  Result: ✔ ALLOWED'],
+    ['out','  Reason: Policy "Developer Resource Access" grants access'],
+    ['out','  Token:  eyZAT...abc123  (expires in 3600s)'],
+    ['out',''],
+    ['out','  Test: Developer accesses admin-panel'],
+    ['dim','  ├─ Step 1: Authenticate identity... ✔'],
+    ['dim','  └─ Step 4: Policy evaluation...     DENY'],
+    ['err', '  Result: ✘ DENIED'],
+    ['out','  Reason: No matching policy for admin-panel'],
+    ['out',''],
+    ['out','  Test: Wrong password'],
+    ['err', '  Result: ✘ AUTH FAIL  [risk=80]'],
+    ['out',''],
+    ['ok', '  Audit log written to: ztna_audit.jsonl'],
+  ],
+  task:[
+    ['prompt','$ ./taskflow list'],
+    ['dim','──────────────────────────────────────────────'],
+    ['hi', '  TaskFlow  │  4 task(s)'],
+    ['dim','──────────────────────────────────────────────'],
+    ['err', '  [0001] ! Fix SSL handshake bug       [CRITICAL]  #security  OVERDUE 2d'],
+    ['warn','  [0002] ○ Implement TOTP in ZTNA      [HIGH]      #auth      due in 1d'],
+    ['out', '  [0003] ○ Write unit tests for WiFi   [MEDIUM]    #testing   due 2026-04-10'],
+    ['ok',  '  [0004] ✔ Deploy NetWatch to prod     [LOW]       #devops'],
+    ['dim','──────────────────────────────────────────────'],
+    ['prompt','$ ./taskflow add "Code review session" --priority high --due 2026-03-30'],
+    ['ok',  '  ✔ Task added [0005] Code review session'],
+    ['prompt','$ ./taskflow stats'],
+    ['dim','──────────────────────────────────────────────'],
+    ['out', '  Total tasks   : 5'],
+    ['ok',  '  Completed     : 1'],
+    ['out', '  Pending       : 4'],
+    ['err', '  Overdue       : 1'],
+    ['err', '  CRITICAL      : 1'],
+    ['warn','  HIGH          : 2'],
+    ['out', '  MEDIUM        : 1'],
+    ['dim', '  LOW           : 1'],
+  ],
+  net:[
+    ['prompt','$ sudo ./netwatch'],
+    ['hi', '  NetWatch – Network Monitor  |  2026-03-28 11:42:05'],
+    ['dim','  ──────────────────────────────────────────────────────'],
+    ['out', '  INTERFACE        RX/s         TX/s         RX Total'],
+    ['ok',  '  eth0             1.24 MB      312.4 KB     4.72 GB'],
+    ['out', '    RX ####################....................'],
+    ['out', '    TX ######................................'],
+    ['out', '  wlan0            48.3 KB      12.1 KB      892.4 MB'],
+    ['out', '    RX #####.....................................'],
+    ['out', '    TX ##........................................'],
+    ['dim','  ──────────────────────────────────────────────────────'],
+    ['out', '  Active TCP Connections (3)'],
+    ['dim', '  LOCAL                  REMOTE                STATE'],
+    ['ok',  '  192.168.1.10:22        10.0.0.5:54321        ESTABLISHED'],
+    ['out', '  192.168.1.10:443       8.8.8.8:443           ESTABLISHED'],
+    ['out', '  192.168.1.10:80        142.250.1.1:80        TIME_WAIT'],
+    ['dim','  ──────────────────────────────────────────────────────'],
+    ['out', '  [Refreshing every 1s — Press Ctrl+C to quit]'],
+  ],
+  stock:[
+    ['prompt','$ dotnet run'],
+    ['hi', '  ╔══════════════════════════════════════════╗'],
+    ['hi', '  ║  StockSense – Inventory Management       ║'],
+    ['hi', '  ╚══════════════════════════════════════════╝'],
+    ['out', ''],
+    ['prompt','  Choice: 4  (Low Stock Alerts)'],
+    ['dim','  ──────────────────────────────────────────'],
+    ['err', '  ⚠  SEC-001   IP Camera 4K         OUT OF STOCK'],
+    ['warn','  ⚠  OFF-001   USB-C Cable 2m       LOW – 2 pcs (reorder at 10)'],
+    ['warn','  ⚠  NET-001   Cisco Switch 24-Port LOW – 8 units (reorder at 5)'],
+    ['out', '  3 alert(s).'],
+    ['prompt','  Choice: 3  (Adjust Stock)'],
+    ['out', '  Product : IP Camera 4K  (SEC-001)'],
+    ['out', '  Stock   : 0 unit'],
+    ['out', '  Type: 1=StockIn  → 1'],
+    ['out', '  Quantity: 20'],
+    ['ok',  '  ✔ Stock updated. New level: 20 unit'],
+    ['prompt','  Choice: 6  (Dashboard)'],
+    ['out', '  Total Products  : 4'],
+    ['ok',  '  Inventory Value : R89,420.00'],
+    ['warn','  Low Stock Items : 1'],
+    ['out', '  Total Txns      : 1'],
+  ]
+};
+
+// Wire up hover events for each card
+const previews = {
+  ssl:  animateTerminal('tb-ssl',  SCRIPTS.ssl,  3000),
+  wifi: animateTerminal('tb-wifi', SCRIPTS.wifi, 3000),
+  ztna: animateTerminal('tb-ztna', SCRIPTS.ztna, 3000),
+  task: animateTerminal('tb-task', SCRIPTS.task, 3000),
+  net:  animateTerminal('tb-net',  SCRIPTS.net,  3000),
+  stock:animateTerminal('tb-stock',SCRIPTS.stock,3000),
+};
+
+const cardMap = [
+  ['prev-ssl',  'ssl'],
+  ['prev-wifi', 'wifi'],
+  ['prev-ztna', 'ztna'],
+  ['prev-task', 'task'],
+  ['prev-net',  'net'],
+  ['prev-stock','stock'],
+];
+
+cardMap.forEach(([prevId, key])=>{
+  const card = document.getElementById(prevId)?.closest('.proj-card');
+  if(!card) return;
+  card.addEventListener('mouseenter',()=> previews[key].start());
+  card.addEventListener('mouseleave',()=> previews[key].stop());
+});
+</script>
+</body>
+</html>
